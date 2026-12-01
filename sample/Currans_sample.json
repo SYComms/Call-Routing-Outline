@@ -1,0 +1,922 @@
+{
+ "collector_version": "1.0",
+ "collected_at": "2026-12-01T13:30:00",
+ "customer": "Currans",
+ "host": "185.195.118.58",
+ "errors": {},
+ "system": {},
+ "trunks": [
+  {
+   "trunk_index": 1,
+   "trunk_name": "Trusip"
+  }
+ ],
+ "accounts": [
+  {
+   "extension": "1000",
+   "fullname": "Lucy Smith",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "1001",
+   "fullname": "Sophie Cohen",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "1002",
+   "fullname": "Chloe Wilson-Moore",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "1003",
+   "fullname": "Lucia Hart",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2000",
+   "fullname": "Charlotte Bennett",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2001",
+   "fullname": "Jonny Barnes",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2002",
+   "fullname": "Ella Lewis",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2003",
+   "fullname": "Chester Meeting Room",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2004",
+   "fullname": "Harvey Dean",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2005",
+   "fullname": "Marley Hope",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2006",
+   "fullname": "Bea Brown",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2007",
+   "fullname": "Ashley Hope",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2008",
+   "fullname": "Matt Royle",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2009",
+   "fullname": "Sales Spare",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2010",
+   "fullname": "Jack Roberts",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "2050",
+   "fullname": "Telephone Engineer",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3000",
+   "fullname": "Kathryn Currie",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3001",
+   "fullname": "Clair Austin",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3002",
+   "fullname": "Mollie Delves",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3003",
+   "fullname": "Sara Poole",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3004",
+   "fullname": "Nadia Colakoglu",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3005",
+   "fullname": "Ffion Evans",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "3006",
+   "fullname": "Clair Austin Home",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "4000",
+   "fullname": "Heswall Front Office",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "4001",
+   "fullname": "Heswall Back Office",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "5000",
+   "fullname": "John Curran",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "5001",
+   "fullname": "Lisa Curran",
+   "account_type": "SIP"
+  },
+  {
+   "extension": "5002",
+   "fullname": "Meg Broadhurst",
+   "account_type": "SIP"
+  }
+ ],
+ "office_time": [],
+ "holidays": [],
+ "inbound_routes": [
+  {
+   "list": {
+    "inbound_rt_index": 1,
+    "inbound_rt_name": "Chester_Sales",
+    "trunk_index": 1
+   },
+   "detail": {
+    "inbound_routes": {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "6601",
+     "ivr": "",
+     "ringgroup": "",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "inbound_rt_index": 1,
+     "inbound_rt_name": "Chester_Sales",
+     "trunk_index": 1,
+     "destination_type": "vmgroup"
+    },
+    "did_pattern_match": [
+     {
+      "did_pattern_match": "_01244313900",
+      "inbound_rt_index": 1
+     },
+     {
+      "did_pattern_match": "_01244840081",
+      "inbound_rt_index": 1
+     }
+    ]
+   },
+   "time_conditions": [
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6401",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 1,
+     "timetype": 6,
+     "sequence": 1,
+     "start_hour": 9,
+     "start_min": 0,
+     "end_hour": 17,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "mon&tue&wed&thu&fri",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    },
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6401",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 2,
+     "timetype": 6,
+     "sequence": 2,
+     "start_hour": 9,
+     "start_min": 30,
+     "end_hour": 14,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "sat",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    }
+   ],
+   "trunk_name": "Trusip"
+  },
+  {
+   "list": {
+    "inbound_rt_index": 2,
+    "inbound_rt_name": "Chester_Lettings",
+    "trunk_index": 1
+   },
+   "detail": {
+    "inbound_routes": {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "6601",
+     "ivr": "",
+     "ringgroup": "",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "inbound_rt_index": 2,
+     "inbound_rt_name": "Chester_Lettings",
+     "trunk_index": 1,
+     "destination_type": "vmgroup"
+    },
+    "did_pattern_match": [
+     {
+      "did_pattern_match": "_01244316338",
+      "inbound_rt_index": 2
+     },
+     {
+      "did_pattern_match": "_01244840082",
+      "inbound_rt_index": 2
+     }
+    ]
+   },
+   "time_conditions": [
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6400",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 1,
+     "timetype": 6,
+     "sequence": 1,
+     "start_hour": 9,
+     "start_min": 0,
+     "end_hour": 17,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "mon&tue&wed&thu&fri",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    },
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6400",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 2,
+     "timetype": 6,
+     "sequence": 2,
+     "start_hour": 9,
+     "start_min": 30,
+     "end_hour": 14,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "sat",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    }
+   ],
+   "trunk_name": "Trusip"
+  },
+  {
+   "list": {
+    "inbound_rt_index": 3,
+    "inbound_rt_name": "Mold_Office",
+    "trunk_index": 1
+   },
+   "detail": {
+    "inbound_routes": {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6403",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "inbound_rt_index": 3,
+     "inbound_rt_name": "Mold_Office",
+     "trunk_index": 1,
+     "destination_type": "ringgroup"
+    },
+    "did_pattern_match": [
+     {
+      "did_pattern_match": "_01244840083",
+      "inbound_rt_index": 3
+     },
+     {
+      "did_pattern_match": "_01352877999",
+      "inbound_rt_index": 3
+     }
+    ]
+   },
+   "time_conditions": [
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6402",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 1,
+     "timetype": 6,
+     "sequence": 1,
+     "start_hour": 9,
+     "start_min": 0,
+     "end_hour": 17,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "mon&tue&wed&thu&fri",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    },
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6402",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 2,
+     "timetype": 6,
+     "sequence": 2,
+     "start_hour": 9,
+     "start_min": 30,
+     "end_hour": 14,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "sat",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    }
+   ],
+   "trunk_name": "Trusip"
+  },
+  {
+   "list": {
+    "inbound_rt_index": 4,
+    "inbound_rt_name": "Heswall_Office",
+    "trunk_index": 1
+   },
+   "detail": {
+    "inbound_routes": {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "7000",
+     "ringgroup": "",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "inbound_rt_index": 4,
+     "inbound_rt_name": "Heswall_Office",
+     "trunk_index": 1,
+     "destination_type": "ivr"
+    },
+    "did_pattern_match": [
+     {
+      "did_pattern_match": "_01514583650",
+      "inbound_rt_index": 4
+     },
+     {
+      "did_pattern_match": "_01244840084",
+      "inbound_rt_index": 4
+     }
+    ]
+   },
+   "time_conditions": [
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6406",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 1,
+     "timetype": 6,
+     "sequence": 1,
+     "start_hour": 9,
+     "start_min": 0,
+     "end_hour": 17,
+     "end_min": 0,
+     "mode": "byWeek",
+     "week_day": "mon&tue&wed&thu&fri",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    }
+   ],
+   "trunk_name": "Trusip"
+  },
+  {
+   "list": {
+    "inbound_rt_index": 5,
+    "inbound_rt_name": "Tarporley_Number",
+    "trunk_index": 1
+   },
+   "detail": {
+    "inbound_routes": {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6405",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "inbound_rt_index": 5,
+     "inbound_rt_name": "Tarporley_Number",
+     "trunk_index": 1,
+     "destination_type": "ringgroup"
+    },
+    "did_pattern_match": [
+     {
+      "did_pattern_match": "_01244840085",
+      "inbound_rt_index": 5
+     },
+     {
+      "did_pattern_match": "_01829863586",
+      "inbound_rt_index": 5
+     }
+    ]
+   },
+   "time_conditions": [
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6401",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 1,
+     "timetype": 6,
+     "sequence": 1,
+     "start_hour": 9,
+     "start_min": 0,
+     "end_hour": 17,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "mon&tue&wed&thu&fri",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    },
+    {
+     "account": "",
+     "voicemail": "",
+     "conference": "",
+     "vmgroup": "",
+     "ivr": "",
+     "ringgroup": "6401",
+     "queue": "",
+     "paginggroup": "",
+     "fax": "",
+     "disa": "",
+     "directory": "",
+     "external_number": "",
+     "callback": "",
+     "announcement": "",
+     "multimedia_conference": "",
+     "condition_index": 2,
+     "timetype": 6,
+     "sequence": 2,
+     "start_hour": 9,
+     "start_min": 30,
+     "end_hour": 14,
+     "end_min": 30,
+     "mode": "byWeek",
+     "week_day": "sat",
+     "month": "*",
+     "day": "*",
+     "which_week": "*",
+     "destination_type": "ringgroup"
+    }
+   ],
+   "trunk_name": "Trusip"
+  }
+ ],
+ "ring_groups": [
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "6401",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6400",
+   "ringgroup_name": "Chester_Lettings",
+   "strategy": "SIMULTA",
+   "ringtime": 10,
+   "members": "1000,1001,1002,1003",
+   "hasvoicemail": "no",
+   "ringgroupasvm": "no",
+   "email": "",
+   "enable_destination": "yes",
+   "destination_type": "ringgroup",
+   "vm_extension": ""
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "6400",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6401",
+   "ringgroup_name": "Chester_Sales",
+   "strategy": "SIMULTA",
+   "ringtime": 10,
+   "members": "2000,2001,2002,2004,2005,2006,2007,2008,2010,2009,2003,4000,4001",
+   "hasvoicemail": "no",
+   "ringgroupasvm": "no",
+   "email": "",
+   "enable_destination": "yes",
+   "destination_type": "ringgroup",
+   "vm_extension": ""
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6402",
+   "ringgroup_name": "Mold_Office",
+   "strategy": "SIMULTA",
+   "ringtime": 20,
+   "members": "3000,3001,3002,3003,3004,3005,3006",
+   "hasvoicemail": "yes",
+   "ringgroupasvm": "no",
+   "email": "",
+   "enable_destination": "yes",
+   "destination_type": "voicemail",
+   "vm_extension": "6404"
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6403",
+   "ringgroup_name": "Mold_OOH_VM",
+   "strategy": "ORDER",
+   "ringtime": 60,
+   "members": "3000",
+   "hasvoicemail": "yes",
+   "ringgroupasvm": "yes",
+   "email": "salesnw@curranshomes.co.uk lettingsnw@curranshomes.co.uk",
+   "enable_destination": "no",
+   "destination_type": "voicemail",
+   "vm_extension": ""
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6404",
+   "ringgroup_name": "Mold_Busy_VM",
+   "strategy": "SIMULTA",
+   "ringtime": 1,
+   "members": "3000",
+   "hasvoicemail": "yes",
+   "ringgroupasvm": "yes",
+   "email": "",
+   "enable_destination": "no",
+   "destination_type": "voicemail",
+   "vm_extension": ""
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6405",
+   "ringgroup_name": "Hedwall_Tarporley_VM",
+   "strategy": "SIMULTA",
+   "ringtime": 1,
+   "members": "1000",
+   "hasvoicemail": "yes",
+   "ringgroupasvm": "yes",
+   "email": "",
+   "enable_destination": "no",
+   "destination_type": "voicemail",
+   "vm_extension": ""
+  },
+  {
+   "account": "",
+   "voicemail": "",
+   "conference": "",
+   "vmgroup": "",
+   "ivr": "",
+   "ringgroup": "6401",
+   "queue": "",
+   "paginggroup": "",
+   "fax": "",
+   "disa": "",
+   "directory": "",
+   "external_number": "",
+   "callback": "",
+   "announcement": "",
+   "multimedia_conference": "",
+   "extension": "6406",
+   "ringgroup_name": "Heswall",
+   "strategy": "SIMULTA",
+   "ringtime": 10,
+   "members": "4000,4001",
+   "hasvoicemail": "no",
+   "ringgroupasvm": "no",
+   "email": "",
+   "enable_destination": "yes",
+   "destination_type": "ringgroup",
+   "vm_extension": ""
+  }
+ ],
+ "vm_groups": [
+  {
+   "extension": "6600",
+   "vmgroup_name": "Chester_Busy",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  },
+  {
+   "extension": "6601",
+   "vmgroup_name": "Chester_OOH",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  },
+  {
+   "extension": "6602",
+   "vmgroup_name": "Sales_Valuation",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  },
+  {
+   "extension": "6603",
+   "vmgroup_name": "Make_offer",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  },
+  {
+   "extension": "6604",
+   "vmgroup_name": "Book_viewing",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  },
+  {
+   "extension": "6605",
+   "vmgroup_name": "Anyother",
+   "email": "lettings@curranshomes.co.uk",
+   "members": ""
+  }
+ ],
+ "ivrs": [
+  {
+   "ivr": {
+    "ivr_id": "ivr-1",
+    "ivr_name": "Chester_Sales_OOH",
+    "extension": "7000",
+    "response_timeout": 10
+   },
+   "members": [
+    {
+     "keypress": "1",
+     "keypress_event": "member_vmgroup",
+     "member_vmgroup": "6602"
+    },
+    {
+     "keypress": "2",
+     "keypress_event": "member_vmgroup",
+     "member_vmgroup": "6603"
+    },
+    {
+     "keypress": "3",
+     "keypress_event": "member_vmgroup",
+     "member_vmgroup": "6604"
+    },
+    {
+     "keypress": "4",
+     "keypress_event": "member_vmgroup",
+     "member_vmgroup": "6605"
+    },
+    {
+     "keypress": "i",
+     "keypress_event": "member_hangup"
+    },
+    {
+     "keypress": "t",
+     "keypress_event": "member_hangup"
+    }
+   ]
+  }
+ ],
+ "queues": []
+}
