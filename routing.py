@@ -193,7 +193,11 @@ class Model:
             if typ == "vmgroup":
                 g = self.vm.get(val, {})
                 email = g.get("email") or ""
-                desc = "Caller leaves a message" + (", which is emailed to " + " and ".join(email.split()) if email else "")
+                desc = "Caller leaves a message" + (", which is emailed to " + " and ".join(email.split()) if email
+                                                    else ". No email address is set, so it is only kept on the phone system")
+                if not email:
+                    self.issues.append(f"Voicemail group {g.get('vmgroup_name', val)} ({val}) has no email address. "
+                                       "Messages are only kept on the phone system.")
                 steps.append({"kind": "end", "title": self.label_of(typ, val),
                               "sys": f"Voicemail group {val} · {g.get('vmgroup_name', '?')}", "desc": desc})
                 return steps, None
@@ -210,22 +214,29 @@ class Model:
                                   "sys": f"Recorded message (IVR {i['ivr'].get('extension')} · {iname})", "desc": desc})
                     return steps, None
                 menu = []
-                for m in sorted(i["members"], key=lambda m: ("0123456789*#it".find(str(m.get("keypress"))) % 99)):
-                    ev = m.get("keypress_event", "")
-                    t2 = ev.replace("member_", "")
-                    target = self.label_of(t2, m.get(ev, ""))
-                    k = m.get("keypress")
-                    if k == "t":
-                        menu.append(("—", f"No choice made: {target[0].lower() + target[1:]}"))
-                    elif k == "i":
-                        if t2 != "hangup":
-                            menu.append(("✕", f"Wrong key: {target[0].lower() + target[1:]}"))
-                    else:
-                        if t2 == "ivr" and m.get(ev) in self.ivr and m.get(ev) != val:
-                            sub = self.ivr[m.get(ev)]
-                            subopts = [x.get("keypress") for x in sub["members"] if x.get("keypress") not in ("i", "t")]
-                            target += " (another menu" + (f" with options {', '.join(subopts)})" if subopts else ", message only)")
-                        menu.append((k, target))
+                self._depth = getattr(self, "_depth", 0) + 1
+                try:
+                    for m in sorted(i["members"], key=lambda m: ("0123456789*#it".find(str(m.get("keypress"))) % 99)):
+                        ev = m.get("keypress_event", "")
+                        t2 = ev.replace("member_", "")
+                        tv = str(m.get(ev, "") or "")
+                        target = self.label_of(t2, tv)
+                        k = m.get("keypress")
+                        if k == "t":
+                            menu.append({"key": "—", "label": f"No choice made: {target[0].lower() + target[1:]}"})
+                        elif k == "i":
+                            if t2 != "hangup":
+                                menu.append({"key": "✕", "label": f"Wrong key: {target[0].lower() + target[1:]}"})
+                        else:
+                            item = {"key": k, "label": target}
+                            # follow the option through, like a route (two menus deep at most)
+                            if t2 in ("vmgroup", "ringgroup", "queue", "account", "voicemail", "external_number") or \
+                                    (t2 == "ivr" and tv in self.ivr and tv != val and self._depth < 3):
+                                sub, loop = self.follow(t2, tv)
+                                item["steps"], item["loop"] = sub, loop
+                            menu.append(item)
+                finally:
+                    self._depth -= 1
                 steps.append({"kind": "ivr", "title": self.name(i["ivr"].get("ivr_name"), "Menu (IVR)"),
                               "sys": f"IVR {val} · {i['ivr'].get('ivr_name')}",
                               "desc": "Caller hears a recorded menu and chooses an option.", "menu": menu})
@@ -372,7 +383,7 @@ class Model:
                     if s["kind"] == "group" and not s.get("people"):
                         notes.append(f"{s['title']} has no phones in it.")
                     if s["kind"] == "ivr":
-                        if any(k == "—" and "ends" in v for k, v in s.get("menu", [])):
+                        if any(o["key"] == "—" and "ends" in o["label"] for o in s.get("menu", [])):
                             notes.append(f"{s['title']}: callers who don't press a key are cut off.")
         for r in routes:
             if r.get("cover_hours") == ["Every day Open 24 hours"] and r["flows"][-1]["closed"]:
