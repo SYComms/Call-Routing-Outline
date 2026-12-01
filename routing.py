@@ -309,7 +309,15 @@ class Model:
                     for d in days:
                         hours[d].append(f"{a} – {b}{extra}")
                     by_dest.setdefault(dest, []).append((days, a, b))
-            hours_rows = [(n, " · ".join(hours[d]) if hours[d] else "Closed") for d, n in DAYS]
+            for d in hours:
+                hours[d] = ["Open 24 hours" if h in ("00:00 – 23:59", "00:00 – 00:00") else h for h in hours[d]]
+            by_time = {}
+            for d, _ in DAYS:
+                if hours[d]:
+                    by_time.setdefault(" · ".join(hours[d]), []).append(d)
+            cover_hours = [f"{day_label(ds) if len(ds) > 1 else dict(DAYS)[ds[0]]} {t}" for t, ds in by_time.items()]
+            if hours["?"]:
+                cover_hours = [" · ".join(hours["?"])]
             # compress identical days into rows like the original outline
             rows = []
             for d, n in DAYS:
@@ -337,7 +345,7 @@ class Model:
                           "closed": bool(by_dest or special), "steps": steps, "loop": loop})
             out.append({"name": self.name(name, "Number"), "sys": name, "numbers": nums,
                         "hours": hour_tiles if (by_dest or special) else [("Every day", "Open 24 hours")],
-                        "flows": flows,
+                        "flows": flows, "cover_hours": cover_hours if (by_dest or special) else ["Open 24 hours, every day"],
                         "open_first": flows[0]["steps"][0]["title"] if flows and flows[0]["steps"] else "—",
                         "closed_first": flows[-1]["steps"][0]["title"] if flows[-1]["steps"] else "—",
                         "weekday": next((t for l, t in hour_tiles if "Mon" in l or l == "Monday" or l == "Every day"), "")})
@@ -366,6 +374,10 @@ class Model:
                     if s["kind"] == "ivr":
                         if any(k == "—" and "ends" in v for k, v in s.get("menu", [])):
                             notes.append(f"{s['title']}: callers who don't press a key are cut off.")
+        for r in routes:
+            if r.get("cover_hours") == ["Every day Open 24 hours"] and r["flows"][-1]["closed"]:
+                notes.append(f"{r['name']} is set 00:00–23:59 every day, so its closed route "
+                             f"({r['closed_first']}) only takes calls in the last minute of each day.")
         if not self.d.get("holidays") and "listTimeConditionHoliday" not in (self.d.get("errors") or {}):
             notes.append("No holiday/bank-holiday closures are set up. Every route only follows its weekly hours.")
         errs = self.d.get("errors") or {}
