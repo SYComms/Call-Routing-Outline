@@ -1,8 +1,6 @@
 """Call Routing Outline  -  SY Communications
 Upload a collector export (.json) -> customer-friendly call routing outline + PDF."""
-import io
 import json
-import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -43,15 +41,8 @@ with c1:
 with c2:
     st.write("")
     use_sample = st.toggle("Use the sample (Currans)", value=False)
-    buf = io.BytesIO()
-    with zipfile.ZipFile(buf, "w") as z:
-        for f in (HERE / "collector").glob("*"):
-            if f.is_file():
-                z.write(f, f"PBX Collector/{f.name}")
-    st.download_button("API collector (Python)", buf.getvalue(), "PBX-Collector.zip",
-                       help="Alternative to the browser collector. Some systems (like GCC6010) don't let the API read ring groups or days.")
 
-with st.expander("📋 Browser collector (recommended): reads everything, no API or Python needed", expanded=not up and not use_sample):
+with st.expander("📋 How to collect a phone system's routing", expanded=not up and not use_sample):
     st.markdown(
         "1. Log into the customer's phone system in **Chrome** as normal and open any page of it.\n"
         "2. Press **F12**, then click the **Console** tab.\n"
@@ -94,16 +85,45 @@ customer = s1.text_input("Customer name", tidy(data.get("customer", "")) or "Cus
 brand = s2.selectbox("Brand on the outline", list(render.BRANDS))
 when = s3.text_input("Date shown", when)
 
+# ---------- which numbers (for shared / multi-tenant systems) ----------
 base = Model(data)
+all_routes = base.routes()
+labels = {r["sys"]: f'{tidy(r["sys"])}  ({", ".join(r["numbers"][:3])}{"…" if len(r["numbers"]) > 3 else ""})'
+          for r in all_routes}
+if len(all_routes) > 1:
+    with st.expander(f"Which numbers belong to this customer? ({len(all_routes)} on this system)",
+                     expanded=len(all_routes) > 8):
+        st.caption("On a shared (multi-tenant) system, pick just this customer's numbers. The outline then only "
+                   "follows those calls, so other customers' groups, menus and people never appear.")
+        quick = st.text_input("Quick select: name or number contains", key="quick",
+                              placeholder="e.g. Chester, or 01244")
+        q = quick.strip().lower().replace(" ", "")
+        default = [s for s, l in labels.items() if not q or q in l.lower().replace(" ", "")]
+        picked = st.multiselect("Numbers on this outline", list(labels), default=default,
+                                format_func=lambda s: labels[s], key=f"pick_{file_key}_{q}")
+else:
+    picked = list(labels)
+if not picked:
+    st.warning("Pick at least one number.")
+    st.stop()
+only = set(picked)
+
+# ---------- friendly names (only the things this outline mentions) ----------
 if "names" not in st.session_state:
     st.session_state.names = pd.DataFrame(
         [{"Type": t, "Name on the system": n, "Name on the outline": tidy(n)} for t, n in base.group_names()])
+probe = Model(data)
+probe.routes(only)
+used = {f"{k}|{n}" for k, n in probe.used}
+names = st.session_state.names
+mask = [f"{t}|{n}" in used for t, n in zip(names["Type"], names["Name on the system"])]
 
 with st.expander("Friendly names — rename anything the customer will see", expanded=False):
     st.caption("System names like *Chester_OOH* read better as *Chester out-of-hours voicemail*. Only the right-hand column changes.")
-    st.session_state.names = st.data_editor(
-        st.session_state.names, hide_index=True, width="stretch",
-        disabled=["Type", "Name on the system"], key="names_editor")
+    edited = st.data_editor(names[mask], hide_index=True, width="stretch",
+                            disabled=["Type", "Name on the system"], key=f"names_editor_{len(used)}")
+    names.loc[edited.index, "Name on the outline"] = edited["Name on the outline"]
+    st.session_state.names = names
     st.download_button("Save these names (.json)",
                        st.session_state.names.to_json(orient="records"), f"{customer}_names.json",
                        help="Load them next time with the box below so you don't retype them.")
@@ -118,14 +138,14 @@ with st.expander("Friendly names — rename anything the customer will see", exp
 overrides = {f"{r['Type']}|{r['Name on the system']}": r["Name on the outline"]
              for _, r in st.session_state.names.iterrows() if str(r["Name on the outline"]).strip()}
 model = Model(data, overrides)
-routes = model.routes()
+routes = model.routes(only)
 checks = model.checks(routes)
 
 # ---------- 3. summary, checks, outputs ----------
 m1, m2, m3, m4 = st.columns(4)
 m1.metric("Numbers / routes", len(routes))
-m2.metric("Ring groups", len(data.get("ring_groups", [])))
-m3.metric("Menus (IVR)", len(data.get("ivrs", [])))
+m2.metric("Ring groups", sum(1 for k, _ in model.used if k == "Ring group"))
+m3.metric("Menus (IVR)", sum(1 for k, _ in model.used if k == "Menu (IVR)"))
 m4.metric("Things to check", len(checks))
 
 if checks:
