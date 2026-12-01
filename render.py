@@ -87,6 +87,11 @@ def font_faces():
                    for f, n, w in faces)
 
 
+def hours_summary(r):
+    """Every open period for the cover, one per line, e.g. 'Mon – Wed 09:30 – 15:30'."""
+    return "<br>".join(e(x).replace("Every day Open 24 hours", "Open 24 hours, every day") for x in r.get("cover_hours", [])) or "—"
+
+
 def step_html(s):
     h = f'<li><div class="sname">{e(s["title"])}'
     if s.get("sys"):
@@ -117,7 +122,7 @@ def build_html(routes, customer, brand, collected_on, for_print=False):
     mrows = "".join(
         f'<a class="mrow" href="#r{i}"><div><div class="mname">{e(r["name"])}</div>'
         f'<div class="mnum">{"<br>".join(e(x) for x in r["numbers"])}</div></div>'
-        + (f'<div class="stop"><i class="dot"></i><div>{e(r["open_first"])}<small>{e(r["weekday"])} weekdays</small></div></div>'
+        + (f'<div class="stop"><i class="dot"></i><div>{e(r["open_first"])}<small>{hours_summary(r)}</small></div></div>'
            f'<div class="stop"><i class="dot c"></i><div>{e(r["closed_first"])}<small>outside those hours</small></div></div></a>'
            if r["flows"][-1]["closed"] else
            f'<div class="stop"><i class="dot"></i><div>{e(r["open_first"])}<small>at all times</small></div></div><div></div></a>')
