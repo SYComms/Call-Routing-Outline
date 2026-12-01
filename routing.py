@@ -58,9 +58,11 @@ def day_label(days):
 
 
 class Model:
-    def __init__(self, data, overrides=None):
+    def __init__(self, data, overrides=None, ivr_modes=None):
         self.d = data
         self.over = overrides or {}
+        # ivr system name -> {"mode": "Auto" | "Menu with options" | "Recorded message", "text": "..."}
+        self.ivr_modes = ivr_modes or {}
         self.rg = {str(g.get("extension")): g for g in data.get("ring_groups", [])}
         self.vm = {str(g.get("extension")): g for g in data.get("vm_groups", [])}
         self.ivr = {}
@@ -106,6 +108,27 @@ class Model:
         if typ == "ivr" and val not in self.ivr:
             return f"Menu {val}"
         return tidy(typ).capitalize() + (f" {val}" if val else "")
+
+    @staticmethod
+    def is_message_only(i):
+        """An IVR used just to play a greeting: no key leads anywhere, and no answer / a wrong key ends the call.
+        (Dial-by-extension is often left switched on by default, so it doesn't count as a real option.)"""
+        for m in i.get("members", []):
+            ev = m.get("keypress_event", "")
+            if ev not in ("member_hangup", "member_prompt", ""):
+                return False
+        return True
+
+    def ivr_table(self):
+        """Every IVR this outline mentions, with what Auto would show."""
+        seen, rows = set(), []
+        for i in self.ivr.values():
+            n = i["ivr"].get("ivr_name")
+            if n in seen or ("Menu (IVR)", n) not in self.used:
+                continue
+            seen.add(n)
+            rows.append((n, "Recorded message" if self.is_message_only(i) else "Menu with options"))
+        return rows
 
     # ---------- destinations ----------
     @staticmethod
@@ -176,6 +199,16 @@ class Model:
                 return steps, None
             if typ == "ivr" and val in self.ivr:
                 i = self.ivr[val]
+                iname = i["ivr"].get("ivr_name")
+                choice = self.ivr_modes.get(iname, {})
+                mode = choice.get("mode") or "Auto"
+                if mode == "Recorded message" or (mode == "Auto" and self.is_message_only(i)):
+                    text = str(choice.get("text") or "").strip()
+                    desc = (f'Caller hears: "{text.rstrip()}" Then the call ends.' if text
+                            else "Caller hears a recorded message, then the call ends.")
+                    steps.append({"kind": "end", "title": self.name(iname, "Menu (IVR)"),
+                                  "sys": f"Recorded message (IVR {i['ivr'].get('extension')} · {iname})", "desc": desc})
+                    return steps, None
                 menu = []
                 for m in sorted(i["members"], key=lambda m: ("0123456789*#it".find(str(m.get("keypress"))) % 99)):
                     ev = m.get("keypress_event", "")
@@ -251,6 +284,9 @@ class Model:
             name = info.get("inbound_rt_name") or lst.get("inbound_rt_name") or "Route"
             if only is not None and name not in only:
                 continue
+            if info.get("enable_inbound_muti_mode") == "yes" or info.get("en_multi_mode") == "yes":
+                self.issues.append(f"{tidy(name)} uses switchable inbound modes (changed with a feature code). "
+                                   "The outline shows the normal mode only.")
             nums = [fmt_number(x.get("did_pattern_match")) for x in (det.get("did_pattern_match") or [])]
             if not nums:
                 nums = [fmt_number(x.get("did_pattern_match") if isinstance(x, dict) else x)
