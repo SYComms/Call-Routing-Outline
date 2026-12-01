@@ -137,7 +137,28 @@ with st.expander("Friendly names — rename anything the customer will see", exp
 
 overrides = {f"{r['Type']}|{r['Name on the system']}": r["Name on the outline"]
              for _, r in st.session_state.names.iterrows() if str(r["Name on the outline"]).strip()}
-model = Model(data, overrides)
+
+# ---------- how each menu (IVR) appears ----------
+if "ivr_modes" not in st.session_state:
+    st.session_state.ivr_modes = {}
+ivr_rows = probe.ivr_table()
+if ivr_rows:
+    with st.expander(f"Menus (IVR) — how they appear ({len(ivr_rows)})", expanded=False):
+        st.caption("Engineers often use a menu just to play a 'we're closed' greeting. *Auto* shows a menu with no "
+                   "real options as a recorded message. Change it here, and optionally type what the message says.")
+        df = pd.DataFrame([{"Menu on the system": n, "Detected": det,
+                            "Show as": st.session_state.ivr_modes.get(n, {}).get("mode", "Auto"),
+                            "What the message says (optional)": st.session_state.ivr_modes.get(n, {}).get("text", "")}
+                           for n, det in ivr_rows])
+        ed = st.data_editor(df, hide_index=True, width="stretch", key=f"ivr_editor_{len(ivr_rows)}",
+                            disabled=["Menu on the system", "Detected"],
+                            column_config={"Show as": st.column_config.SelectboxColumn(
+                                options=["Auto", "Menu with options", "Recorded message"], required=True)})
+        for _, r in ed.iterrows():
+            st.session_state.ivr_modes[r["Menu on the system"]] = {
+                "mode": r["Show as"], "text": r["What the message says (optional)"] or ""}
+
+model = Model(data, overrides, st.session_state.ivr_modes)
 routes = model.routes(only)
 checks = model.checks(routes)
 
