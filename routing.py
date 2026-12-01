@@ -72,9 +72,11 @@ class Model:
         self.acc = {str(a.get("extension")): a for a in data.get("accounts", [])}
         self.issues = []
         self.days_unknown = False
+        self.used = set()  # (kind, system name) of everything the outline mentions
 
     # ---------- names ----------
     def name(self, sysname, kind):
+        self.used.add((kind, sysname))
         return self.over.get(f"{kind}|{sysname}") or tidy(sysname)
 
     def person(self, ext):
@@ -240,12 +242,15 @@ class Model:
                      hhmm(o.get("end_hour"), o.get("end_min")), "") for o in self.d.get("office_time", [])]
         return []
 
-    def routes(self):
+    def routes(self, only=None):
+        """only: set of route system names to include (for one tenant on a shared system)."""
         out = []
         for r in self.d.get("inbound_routes", []):
             lst, det = r.get("list", {}), r.get("detail", {})
             info = det.get("inbound_routes") or {}
             name = info.get("inbound_rt_name") or lst.get("inbound_rt_name") or "Route"
+            if only is not None and name not in only:
+                continue
             nums = [fmt_number(x.get("did_pattern_match")) for x in (det.get("did_pattern_match") or [])]
             if not nums:
                 nums = [fmt_number(x.get("did_pattern_match") if isinstance(x, dict) else x)
