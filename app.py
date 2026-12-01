@@ -48,18 +48,26 @@ with c2:
         for f in (HERE / "collector").glob("*"):
             if f.is_file():
                 z.write(f, f"PBX Collector/{f.name}")
-    st.download_button("Download the collector", buf.getvalue(), "PBX-Collector.zip",
-                       help="Run this on the office PC (its IP is on the phone system's API allowlist).")
+    st.download_button("API collector (Python)", buf.getvalue(), "PBX-Collector.zip",
+                       help="Alternative to the browser collector. Some systems (like GCC6010) don't let the API read ring groups or days.")
+
+with st.expander("📋 Browser collector (recommended): reads everything, no API or Python needed", expanded=not up and not use_sample):
+    st.markdown(
+        "1. Log into the customer's phone system in **Chrome** as normal and open any page of it.\n"
+        "2. Press **F12**, then click the **Console** tab.\n"
+        "3. Click the copy icon on the code below, click in the Console, paste (**Ctrl+V**) and press **Enter**.\n"
+        "   - The first time, Chrome may ask you to type `allow pasting` and press Enter. Then paste again.\n"
+        "4. Enter the customer name when asked. A green box shows progress and the file lands in your **Downloads**.\n"
+        "5. Upload that file here.\n\n"
+        "It only **reads** settings, using the login you're already signed in with. Nothing is changed or sent anywhere else.")
+    st.code((HERE / "collector" / "browser_collector.js").read_text(encoding="utf-8"), language="javascript")
 
 if up:
     raw = up.getvalue()
 elif use_sample:
     raw = (HERE / "sample" / "Currans_sample.json").read_bytes()
 else:
-    st.info("**How it works**\n\n1. On the customer's phone system turn on **Integrations → API Configuration → HTTPS API Settings**, "
-            "with a username, password and your office IP on the allowlist.\n"
-            "2. On the office PC run the collector (download it above) and enter the system address and API login.\n"
-            "3. Upload the file it saves here.")
+    st.info("Run the **browser collector** above on the customer's phone system, then upload the file it downloads.")
     st.stop()
 
 try:

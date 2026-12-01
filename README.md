@@ -4,24 +4,20 @@ Turns a Grandstream UCM / GCC phone system's routing into a customer-friendly ou
 
 It has two parts:
 
-1. **Collector** (`collector/`): runs on the office PC, whose IP is on the phone system's API allowlist. It **only reads** settings and saves one `.json` file.
+1. **Collector** (`collector/`): reads the phone system's routing (read-only) and saves one `.json` file.
 2. **App** (`app.py`): runs on Streamlit Cloud. You upload that `.json`, tidy the names, and download the PDF.
 
-## 1. Turn on the API (once per customer system)
-In the phone system's web page: **Integrations → API Configuration → HTTPS API Settings**
-- Tick **Enable**
-- Set a username and password (use a separate API user for this)
-- Add your **office static IP** to the allowlist
-- Save and Apply Changes
-- The API uses port **8089** by default
+## 1. Collect the routing: browser collector (recommended)
+1. Log into the customer's phone system in **Chrome** and open any page of it.
+2. Press **F12** and open the **Console** tab.
+3. Paste the contents of `collector/browser_collector.js` (the app shows it with a copy button) and press **Enter**.
+   - The first time, Chrome may ask you to type `allow pasting`.
+4. Enter the customer name when asked. The file downloads to **Downloads**.
 
-> After several wrong passwords the system blocks your IP for a while, so type the password carefully.
+It's read-only and uses the web login you're already signed in with, so it sees everything: ring groups, voicemail groups, days and holidays.
 
-## 2. Run the collector (office PC)
-- You need Python 3 installed (python.org, with "Add to PATH" ticked when installing)
-- Double-click **`Run collector.bat`**
-- Enter the system address (for example `185.195.118.58`), the customer name, the API username and the password
-- The file is saved in `collector/exports/`
+## 2. Alternative: API collector (Python)
+`Run collector.bat` / `pbx_collector.py` logs in through the HTTPS API (Integrations → API Configuration, with your office IP on the allowlist). It finds the right port and path by itself. **On some systems (for example the GCC6010) the API isn't allowed to read ring groups, voicemail groups or opening days**, so use the browser collector there.
 
 ## 3. Use the app
 Upload the `.json` file, then:

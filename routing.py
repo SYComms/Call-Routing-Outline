@@ -63,10 +63,15 @@ class Model:
         self.over = overrides or {}
         self.rg = {str(g.get("extension")): g for g in data.get("ring_groups", [])}
         self.vm = {str(g.get("extension")): g for g in data.get("vm_groups", [])}
-        self.ivr = {str(i["ivr"].get("extension")): i for i in data.get("ivrs", [])}
+        self.ivr = {}
+        for i in data.get("ivrs", []):
+            self.ivr[str(i["ivr"].get("extension"))] = i
+            if i["ivr"].get("ivr_id"):
+                self.ivr[str(i["ivr"]["ivr_id"])] = i
         self.q = {str(q.get("extension")): q for q in data.get("queues", [])}
         self.acc = {str(a.get("extension")): a for a in data.get("accounts", [])}
         self.issues = []
+        self.days_unknown = False
 
     # ---------- names ----------
     def name(self, sysname, kind):
@@ -94,6 +99,10 @@ class Model:
             return f"Forward to {val}"
         if typ in ("hangup", "member_hangup"):
             return "Call ends"
+        if typ == "prompt":
+            return f"Plays the '{tidy(val)}' message, then the call ends"
+        if typ == "ivr" and val not in self.ivr:
+            return f"Menu {val}"
         return tidy(typ).capitalize() + (f" {val}" if val else "")
 
     # ---------- destinations ----------
@@ -177,6 +186,10 @@ class Model:
                         if t2 != "hangup":
                             menu.append(("✕", f"Wrong key: {target[0].lower() + target[1:]}"))
                     else:
+                        if t2 == "ivr" and m.get(ev) in self.ivr and m.get(ev) != val:
+                            sub = self.ivr[m.get(ev)]
+                            subopts = [x.get("keypress") for x in sub["members"] if x.get("keypress") not in ("i", "t")]
+                            target += " (another menu" + (f" with options {', '.join(subopts)})" if subopts else ", message only)")
                         menu.append((k, target))
                 steps.append({"kind": "ivr", "title": self.name(i["ivr"].get("ivr_name"), "Menu (IVR)"),
                               "sys": f"IVR {val} · {i['ivr'].get('ivr_name')}",
@@ -216,6 +229,10 @@ class Model:
         if str(tc.get("month", "*")) not in ("*", "") or str(tc.get("day", "*")) not in ("*", ""):
             extra = f" (only {tc.get('day')} {tc.get('month')})".replace("*", "")
         if tt == 6 or (tt == 0 and tc.get("start_hour") not in (None, "")):
+            if "week_day" not in tc:
+                self.days_unknown = True
+                return [(["?"], hhmm(tc.get("start_hour"), tc.get("start_min")),
+                         hhmm(tc.get("end_hour"), tc.get("end_min")), "")]
             return [(day_list(tc.get("week_day")), hhmm(tc.get("start_hour"), tc.get("start_min")),
                      hhmm(tc.get("end_hour"), tc.get("end_min")), extra)]
         if tt in (1, 8):
@@ -238,6 +255,7 @@ class Model:
                 (self.dest_of(m) for m in (lst.get("members") or []) if str(m.get("tc", "0")) == "0"), ("", ""))
             # opening hours per day
             hours = {d: [] for d, _ in DAYS}
+            hours["?"] = []
             by_dest, special = {}, []
             for tc in tcs:
                 dest = self.dest_of(tc)
@@ -260,12 +278,14 @@ class Model:
                 else:
                     rows.append(([d], d, v))
             hour_tiles = [(day_label(r_[0]) if len(r_[0]) > 1 else dict(DAYS)[r_[0][0]], r_[2]) for r_ in rows]
+            if hours["?"]:
+                hour_tiles = [("Opening times (days not in this export)", " · ".join(hours["?"]))]
             flows = []
             many = len(by_dest) > 1
             for dest, blocks in by_dest.items():
                 lab = "During opening hours"
                 if many:
-                    lab = "; ".join(f"{day_label(b[0])} {b[1]}–{b[2]}" for b in blocks)
+                    lab = "; ".join(f"{day_label(b[0]) if b[0] != ['?'] else ''} {b[1]}–{b[2]}".strip() for b in blocks)
                 steps, loop = self.follow(*dest)
                 flows.append({"label": lab, "closed": False, "steps": steps, "loop": loop})
             for lab, dest in special:
@@ -305,10 +325,21 @@ class Model:
                     if s["kind"] == "ivr":
                         if any(k == "—" and "ends" in v for k, v in s.get("menu", [])):
                             notes.append(f"{s['title']}: callers who don't press a key are cut off.")
-        if not self.d.get("holidays"):
+        if not self.d.get("holidays") and "listTimeConditionHoliday" not in (self.d.get("errors") or {}):
             notes.append("No holiday/bank-holiday closures are set up. Every route only follows its weekly hours.")
-        for k, v in (self.d.get("errors") or {}).items():
-            notes.append(f"Could not read {k} (status {v}).")
+        errs = self.d.get("errors") or {}
+        if errs:
+            denied = [k.split(":")[0] for k, v in errs.items() if str(v) == "-47"]
+            if denied:
+                notes.append("The phone system refused some reads (no permission): " + ", ".join(sorted(set(denied)))
+                             + ". The API login can't see these. Use the browser collector for a complete outline.")
+            for k, v in errs.items():
+                if str(v) != "-47":
+                    notes.append(f"Could not read {k} (status {v}).")
+        if self.days_unknown:
+            notes.append("Opening days were not in this export, only the times. The browser collector includes the days.")
+        if self.d.get("inbound_routes") and not self.d.get("ring_groups"):
+            notes.append("No ring groups in this export, so who rings and the ring times are missing.")
         out = []
         for n in notes:
             if n not in out:
