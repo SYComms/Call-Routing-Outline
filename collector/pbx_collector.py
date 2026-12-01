@@ -20,12 +20,12 @@ import sys
 import urllib.request
 from datetime import datetime
 
-VERSION = "1.0"
+VERSION = "1.1"
 
 
 class PBX:
-    def __init__(self, host, port, user, password):
-        self.url = f"https://{host}:{port}/api"
+    def __init__(self, host, port, user, password, path="/api"):
+        self.url = f"https://{host}:{port}{path}"
         self.user = user
         self.password = password
         self.cookie = None
@@ -35,12 +35,12 @@ class PBX:
         self.ctx.check_hostname = False
         self.ctx.verify_mode = ssl.CERT_NONE
 
-    def _post(self, request):
+    def _post(self, request, timeout=30):
         body = json.dumps({"request": request}).encode("utf-8")
         req = urllib.request.Request(
             self.url, data=body,
             headers={"Content-Type": "application/json;charset=UTF-8"})
-        with urllib.request.urlopen(req, context=self.ctx, timeout=30) as r:
+        with urllib.request.urlopen(req, context=self.ctx, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8", "replace"))
 
     def login(self):
@@ -70,6 +70,28 @@ class PBX:
             self._post({"action": "logout", "cookie": self.cookie})
         except Exception:
             pass
+
+
+def connect(host, port, user, password, say=print):
+    """Find where the API answers. UCM boxes use /api; GCC boxes put the phone
+    system under /ucm/, so its API is /ucm/api. Port is 8089 or the web port (443)."""
+    ports = [port] if port else ["8089", "443"]
+    last = None
+    for p in ports:
+        for path in ("/api", "/ucm/api"):
+            pbx = PBX(host, p, user, password, path)
+            try:
+                ch = pbx._post({"action": "challenge", "user": user, "version": "1.0"}, timeout=8)
+            except Exception as e:
+                last = e
+                continue
+            if ch.get("status") == 0:
+                say(f"  Found the API at port {p}{path}")
+                pbx.login()
+                return pbx
+            last = RuntimeError(f"Challenge refused (status {ch.get('status')}). "
+                                "Check the API is enabled, the username is right and this IP is allowlisted.")
+    raise last or RuntimeError("Could not reach the phone system.")
 
 
 def ok(res):
@@ -187,15 +209,14 @@ def main():
     if ":" in host:
         host, port = host.split(":", 1)
     else:
-        port = input("  API port [8089]: ").strip() or "8089"
+        port = input("  Port (just press Enter to find it automatically): ").strip()
     customer = input("  Customer name (for the file name): ").strip() or "customer"
     user = input("  API username: ").strip()
     password = getpass.getpass("  API password (hidden as you type): ")
 
-    pbx = PBX(host, port, user, password)
     print("\n  Logging in...")
     try:
-        pbx.login()
+        pbx = connect(host, port, user, password)
     except Exception as e:
         print(f"\n  Could not log in: {e}")
         print("  Tip: after several failed logins the system blocks this IP for a while.")
